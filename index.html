@@ -8,7 +8,290 @@
     <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
-    <!-- (body content unchanged) -->
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <span>WQ Brain Manager</span>
+            </div>
+
+            <nav>
+                <div class="nav-section">
+                    <div class="nav-title">Main</div>
+                    <button class="nav-item active" onclick="switchTab('dashboard', this)">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button class="nav-item" onclick="switchTab('sessions', this)">
+                        <i class="fas fa-key"></i>
+                        <span>Sessions</span>
+                    </button>
+                    <button class="nav-item" onclick="switchTab('operators', this)">
+                        <i class="fas fa-calculator"></i>
+                        <span>Operators</span>
+                    </button>
+                    <button class="nav-item" onclick="switchTab('datasets', this)">
+                        <i class="fas fa-database"></i>
+                        <span>Datasets</span>
+                    </button>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-title">Configuration</div>
+                    <button class="nav-item" onclick="switchTab('endpoints', this)">
+                        <i class="fas fa-network-wired"></i>
+                        <span>API Endpoints</span>
+                    </button>
+                    <button class="nav-item" onclick="switchTab('settings', this)">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="card sidebar-card">
+                <div class="text-muted sidebar-note">
+                    <i class="fas fa-info-circle"></i> Quick Tips
+                </div>
+                <div class="sidebar-help">
+                    • Add sessions to get started<br>
+                    • Validate sessions regularly<br>
+                    • Export operators for AI use
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <section id="dashboard-tab" class="tab-content active">
+                <div class="header">
+                    <div>
+                        <h1 class="page-title">Dashboard</h1>
+                        <p class="page-subtitle">Manage your WorldQuant Brain sessions, endpoints, and exports from one console.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('sessionModal')">
+                        <i class="fas fa-plus"></i> Add Session
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-sessions">0</div>
+                        <div class="stat-label">Total Sessions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="active-sessions">0</div>
+                        <div class="stat-label">Active Sessions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-operators">0</div>
+                        <div class="stat-label">Operators Available</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="api-endpoints">0</div>
+                        <div class="stat-label">API Endpoints</div>
+                    </div>
+                </div>
+
+                <div class="card quick-actions">
+                    <div class="card-header">
+                        <h3 class="card-title">Quick Actions</h3>
+                    </div>
+                    <div class="action-grid">
+                        <button class="btn btn-secondary" onclick="switchTab('sessions', document.querySelector('[onclick*=sessions]'))">
+                            <i class="fas fa-key"></i> Manage Sessions
+                        </button>
+                        <button class="btn btn-secondary" onclick="switchTab('operators', document.querySelector('[onclick*=operators]'))">
+                            <i class="fas fa-download"></i> Export Operators
+                        </button>
+                        <button class="btn btn-secondary" onclick="switchTab('endpoints', document.querySelector('[onclick*=endpoints]'))">
+                            <i class="fas fa-plug"></i> Configure APIs
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sessions-tab" class="tab-content">
+                <div class="header">
+                    <div>
+                        <h1 class="page-title">API Sessions</h1>
+                        <p class="page-subtitle">Track and validate your active WorldQuant Brain sessions.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('sessionModal')">
+                        <i class="fas fa-plus"></i> Add Session
+                    </button>
+                </div>
+                <div id="sessions-list" class="grid"></div>
+            </section>
+
+            <section id="operators-tab" class="tab-content">
+                <div class="header">
+                    <div>
+                        <h1 class="page-title">Operators Documentation</h1>
+                        <p class="page-subtitle">Fetch and export operator metadata in multiple formats.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Export Configuration</h3>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Session</label>
+                            <select class="form-input form-select" id="operator-session" onchange="loadOperatorCategories()">
+                                <option value="">Select Session</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Format</label>
+                            <select class="form-input form-select" id="operator-format">
+                                <option value="compact">Compact (AI-Optimized)</option>
+                                <option value="detailed">Detailed</option>
+                                <option value="structured">Structured</option>
+                                <option value="markdown">Markdown</option>
+                                <option value="json">JSON</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Categories (Optional)</label>
+                        <div id="categories-list" class="checkbox-grid">
+                            <div class="text-muted">Select a session to load categories.</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="fetchOperators()">
+                        <i class="fas fa-download"></i> Fetch Operators
+                    </button>
+                </div>
+
+                <div class="card" id="operators-output" style="display:none;">
+                    <div class="card-header">
+                        <h3 class="card-title">Output</h3>
+                        <div class="output-actions">
+                            <button class="btn btn-secondary btn-sm" onclick="copyOutput()">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="downloadOutput()">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                        </div>
+                    </div>
+                    <div class="output-area" id="operators-text"></div>
+                </div>
+            </section>
+
+            <section id="datasets-tab" class="tab-content">
+                <div class="header">
+                    <div>
+                        <h1 class="page-title">Datasets</h1>
+                        <p class="page-subtitle">Browse dataset metadata and inspect available fields.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Browse Datasets</h3>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Session</label>
+                            <select class="form-input form-select" id="dataset-session">
+                                <option value="">Select Session</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Dataset ID</label>
+                            <input type="text" class="form-input" id="dataset-id" placeholder="Enter dataset ID, e.g. model51">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Delay</label>
+                            <input type="number" class="form-input" id="dataset-delay" value="1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Region</label>
+                            <input type="text" class="form-input" id="dataset-region" placeholder="USA">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Universe</label>
+                            <input type="text" class="form-input" id="dataset-universe" placeholder="TOP3000">
+                        </div>
+                    </div>
+                    <div class="button-grid">
+                        <button class="btn btn-primary" onclick="fetchDatasets()">
+                            <i class="fas fa-search"></i> Load Datasets
+                        </button>
+                        <button class="btn btn-secondary" onclick="fetchDatasetDetails()">
+                            <i class="fas fa-info-circle"></i> Get Dataset Details
+                        </button>
+                        <button class="btn btn-secondary" onclick="fetchDatasetFields()">
+                            <i class="fas fa-table"></i> Get Data Fields
+                        </button>
+                    </div>
+                    <div id="datasets-list" class="mt-4"></div>
+                </div>
+                <div class="card" id="dataset-details-card" style="display:none;">
+                    <div class="card-header">
+                        <h3 class="card-title">Dataset Details</h3>
+                    </div>
+                    <div class="output-area" id="dataset-details-text"></div>
+                </div>
+                <div class="card" id="dataset-fields-card" style="display:none;">
+                    <div class="card-header">
+                        <h3 class="card-title">Data Fields</h3>
+                    </div>
+                    <div class="output-area" id="dataset-fields-text"></div>
+                </div>
+            </section>
+
+            <section id="endpoints-tab" class="tab-content">
+                <div class="header">
+                    <div>
+                        <h1 class="page-title">API Endpoint Manager</h1>
+                        <p class="page-subtitle">Add and manage endpoint configurations used by the application.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openEndpointModal()">
+                        <i class="fas fa-plus"></i> Add Endpoint
+                    </button>
+                </div>
+
+                <div id="endpoints-list" class="grid"></div>
+            </section>
+
+            <section id="settings-tab" class="tab-content">
+                <div class="header">
+                    <div>
+                        <h1 class="page-title">Settings</h1>
+                        <p class="page-subtitle">Adjust app defaults and timeout settings.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Application Settings</h3>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Auto-refresh sessions</label>
+                        <select class="form-input form-select" id="auto-refresh">
+                            <option value="300">Every 5 minutes</option>
+                            <option value="600">Every 10 minutes</option>
+                            <option value="1800">Every 30 minutes</option>
+                            <option value="3600">Every hour</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Request timeout (seconds)</label>
+                        <input type="number" class="form-input" id="timeout-value" value="15">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Max retries</label>
+                        <input type="number" class="form-input" id="retry-value" value="3">
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
 
     <div id="sessionModal" class="modal">
         <div class="modal-content">
