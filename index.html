@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorldQuant Brain Manager</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+    <!-- (body content unchanged) -->
+
+    <div id="sessionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Session</h3>
+                <button class="modal-close" onclick="closeModal('sessionModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Session Name</label>
+                    <input type="text" class="form-input" id="session-name" placeholder="e.g., Production Account">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Session Token</label>
+                    <input type="password" class="form-input" id="session-token" placeholder="Paste your session token">
+                    <div class="form-help">
+                        <i class="fas fa-lock"></i> Token will be encrypted before storage
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('sessionModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="addSession()">
+                    <i class="fas fa-plus"></i> Add Session
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="endpointModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="endpoint-modal-title">Configure API Endpoint</h3>
+                <button class="modal-close" onclick="closeModal('endpointModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Endpoint Name</label>
+                    <input type="text" class="form-input" id="endpoint-name" placeholder="e.g., Production API">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Base URL</label>
+                    <input type="url" class="form-input" id="endpoint-base-url" placeholder="https://api.worldquantbrain.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Endpoints (JSON)</label>
+                    <textarea class="form-input form-textarea" id="endpoint-paths">{
+    "operators": "/operators",
+    "data_sets": "/data-sets",
+    "data_fields": "/data-fields",
+    "simulations": "/simulations",
+    "alphas": "/alphas"
+}</textarea>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="endpoint-default">
+                    <label for="endpoint-default">Set as default</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('endpointModal')">Cancel</button>
+                <button class="btn btn-primary" id="endpoint-submit-button" onclick="saveEndpoint()">
+                    <i class="fas fa-save"></i> Save Endpoint
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+    <script src="config.js"></script>
+    <script src="static/js/app.js"></script>
+</body>
+</html>
